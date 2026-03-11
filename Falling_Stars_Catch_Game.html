@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Falling Stars Game</title>
+
+<style>
+body{
+    text-align:center;
+    font-family:Arial;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+
+canvas{
+    background:#000;
+    display:block;
+    margin:20px auto;
+    border:3px solid white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⭐ Falling Stars Game</h1>
+<p>Use LEFT and RIGHT arrow keys</p>
+<h2>Score: <span id="score">0</span></h2>
+
+<canvas id="gameCanvas" width="400" height="500"></canvas>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas")
+const ctx = canvas.getContext("2d")
+
+let player = {
+    x:170,
+    y:460,
+    width:60,
+    height:20,
+    speed:7
+}
+
+let stars = []
+let score = 0
+let gameOver = false
+
+document.addEventListener("keydown", movePlayer)
+
+function movePlayer(e){
+    if(e.key === "ArrowLeft"){
+        player.x -= player.speed
+    }
+    if(e.key === "ArrowRight"){
+        player.x += player.speed
+    }
+}
+
+function createStar(){
+
+    let star = {
+        x: Math.random()*380,
+        y: -20,
+        size: 10,
+        speed: 3
+    }
+
+    stars.push(star)
+}
+
+setInterval(createStar,900)
+
+function updateStars(){
+
+    stars.forEach((star,index)=>{
+
+        star.y += star.speed
+
+        if(
+            star.x > player.x &&
+            star.x < player.x + player.width &&
+            star.y > player.y
+        ){
+            score++
+            document.getElementById("score").innerText = score
+            stars.splice(index,1)
+        }
+
+        if(star.y > canvas.height){
+            gameOver = true
+        }
+
+    })
+
+}
+
+function drawPlayer(){
+    ctx.fillStyle="white"
+    ctx.fillRect(player.x,player.y,player.width,player.height)
+}
+
+function drawStars(){
+
+    ctx.fillStyle="yellow"
+
+    stars.forEach(star=>{
+        ctx.beginPath()
+        ctx.arc(star.x,star.y,star.size,0,Math.PI*2)
+        ctx.fill()
+    })
+
+}
+
+function draw(){
+
+    if(gameOver){
+        alert("Game Over! Score: " + score)
+        location.reload()
+        return
+    }
+
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+
+    drawPlayer()
+    drawStars()
+    updateStars()
+
+    requestAnimationFrame(draw)
+
+}
+
+draw()
+
+</script>
+
+</body>
+</html>
